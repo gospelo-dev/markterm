@@ -17,6 +17,7 @@ import { extractLinks, formatFilePath, formatLinkList } from "./links.js"
 import { documentKind, probeKittyGraphics, runViewer } from "./viewer/index.js"
 import { chooseMode, shouldProbeKittyGraphics } from "./mode.js"
 import { queryTerminalColors } from "./colorquery.js"
+import { configPath, loadBrowser, saveBrowser } from "./browser.js"
 import {
   deriveTheme,
   fallbackTheme,
@@ -48,6 +49,7 @@ const { values, positionals } = parseArgs({
     zoom: { type: "string", short: "z", default: "100" },
     protocol: { type: "string", short: "p" },
     output: { type: "string", short: "o" },
+    "set-browser": { type: "string" },
     help: { type: "boolean", short: "h", default: false },
     version: { type: "boolean", short: "v", default: false },
   },
@@ -92,6 +94,8 @@ Options:
   -p, --protocol <name>          Force protocol: kitty, iterm2, sixel, file
   -o, --output <file>            Save to a file instead of displaying: .png for an image,
                                  .html for a self-contained web page
+      --set-browser <name>       Save the browser that the viewer's s key opens the saved
+                                 HTML in, e.g. dia, and exit (now: ${loadBrowser()})
   -h, --help                     Show this help
   -v, --version                  Show version
 
@@ -128,13 +132,30 @@ Viewer keys:
   g/G, Home/End        Top/bottom        click               Follow a link
   B, h, Left, Backspace  Back            r                   Reload the file
   N                    Forward
-  +/=, -, 0            Zoom in/out/reset s / p               Save as HTML / PNG
+  +/=, -, 0            Zoom in/out/reset s                   Save as HTML and open it
+  p                    Save as PNG
   l, Right / h, Left   Scroll sideways (page wider than the terminal; also Shift-wheel)
   q, Ctrl-C            Quit
   Linked .md, .html, image and .pdf files open in the viewer; other links open in
   the system browser. HTML files keep their own styles; -t and the font options
   apply to Markdown. Images (png, jpg, gif, webp, svg, avif, bmp, ico) are shown
   centred. PDFs are drawn with pdf.js loaded from jsDelivr (needs network access).`)
+  process.exit(0)
+}
+
+if (values["set-browser"] !== undefined) {
+  const name = values["set-browser"].trim()
+  if (!name || /[\x00-\x1f\x7f]/.test(name)) {
+    console.error("Invalid --set-browser: expected a browser name such as chrome or dia.")
+    process.exit(1)
+  }
+  try {
+    saveBrowser(name)
+  } catch (err) {
+    console.error(`Could not save the browser to ${configPath()}: ${(err as Error).message}`)
+    process.exit(1)
+  }
+  console.log(`Browser set to "${name}" (${configPath()})`)
   process.exit(0)
 }
 

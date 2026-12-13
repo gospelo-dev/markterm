@@ -142,6 +142,8 @@ export type ViewerOptions = {
   render: Omit<DocumentOptions, "basePath">
   /** Open a URL that is not a local Markdown file, e.g. in the system browser. */
   openExternal: (url: string) => void
+  /** The browser that a saved HTML file opens in; left out, it is only saved. open resolves to whether it worked. */
+  browser?: { name: string; open: (path: string) => Promise<boolean> }
 }
 
 type Link = { raw: string; href: string }
@@ -452,8 +454,9 @@ export class Viewer {
 
   /**
    * Save the current Markdown document next to its file: "html" writes the
-   * page as shown (local images embedded, Mermaid drawn), "png" the whole page
-   * at the current width and zoom. Existing files are never overwritten.
+   * page as shown (local images embedded, Mermaid drawn) and opens it in the
+   * browser, "png" the whole page at the current width and zoom. Existing
+   * files are never overwritten.
    */
   private async save(format: "html" | "png"): Promise<void> {
     if (!this.doc) return
@@ -469,6 +472,10 @@ export class Viewer {
     // folder is outside the cwd and a full path would not fit the status line
     const rel = relative(process.cwd(), target)
     this.message = `Saved ${rel.startsWith("..") ? basename(target) : rel}`
+    const { browser } = this.opts
+    if (format === "html" && browser) {
+      this.message += (await browser.open(target)) ? `, opened in ${browser.name}` : `, could not open ${browser.name}`
+    }
     await this.redraw()
   }
 

@@ -71,7 +71,8 @@ markterm document.md
 | `B` / `N` | Back / forward |
 | `+` / `-` / `0` | Zoom in / out / reset |
 | `r` | Reload the file |
-| `s` / `p` | Save as HTML / PNG |
+| `s` | Save as HTML and open it in Chrome (`markterm --set-browser dia` changes the browser) |
+| `p` | Save as PNG |
 | `q` | Quit |
 
 Press `f` to search. Type a keyword and press `Enter` to highlight matches; the count appears in the status line. Press `Escape` to cancel.

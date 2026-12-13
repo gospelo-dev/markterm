@@ -17,6 +17,9 @@ const size: ViewerSize = { cols: 80, rows: 24, cell: { width: 10, height: 20 } }
 let viewer: Viewer
 let output: string[]
 let opened: string[]
+/** Files handed to the browser after saving, and whether opening them succeeds. */
+const browsed: string[] = []
+let browserWorks = true
 
 async function open(path: string) {
   await viewer.open({ source: readFileSync(path, "utf-8"), path, basePath: dir })
@@ -48,6 +51,13 @@ beforeAll(async () => {
     scale: 1,
     render: { highlight: false },
     openExternal: (url) => opened.push(url),
+    browser: {
+      name: "dia",
+      open: async (path) => {
+        browsed.push(path)
+        return browserWorks
+      },
+    },
   })
 })
 
@@ -823,9 +833,28 @@ describe("Viewer", () => {
       expect(readFileSync(join(dir, "a-2.html"), "utf-8")).toContain('id="part-two"')
     }, 30_000)
 
+    test("s opens the saved HTML in the browser, and says when that fails", async () => {
+      writeFileSync(join(dir, "browse.md"), "# Browse\n")
+      await open(join(dir, "browse.md"))
+      browsed.length = 0
+      output.length = 0
+      await viewer.handle({ type: "key", key: "s" })
+      expect(browsed).toEqual([join(dir, "browse.html")])
+      expect(output.join("")).toContain("Saved browse.html, opened in dia")
+      browserWorks = false
+      try {
+        await viewer.handle({ type: "key", key: "s" })
+      } finally {
+        browserWorks = true
+      }
+      expect(output.join("")).toContain("Saved browse-2.html, could not open dia")
+    }, 30_000)
+
     test("p saves the whole page as a PNG at the current width", async () => {
       await open(A)
+      browsed.length = 0
       await viewer.handle({ type: "key", key: "p" })
+      expect(browsed).toEqual([])
       const png = readFileSync(join(dir, "a.png"))
       expect(Array.from(png.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
       // PNG width is at bytes 16-19; 800 CSS px at scale 1

@@ -116,7 +116,8 @@ markterm README.md --bg "#ffffff" --fg "#1e1e2e"
 | `N` | 進む (戻ったあと) |
 | `+` (または `=`)、`-`、`0` | ズームイン、ズームアウト、`-z` の値にリセット |
 | `r` | ファイルをディスクから再読み込み |
-| `s` / `p` | HTML / PNG として保存 (Markdown のみ) |
+| `s` | HTML として保存し、ブラウザで開く (Markdown のみ) |
+| `p` | PNG として保存 (Markdown のみ) |
 | `q`、`Ctrl-C` | 終了 |
 
 `f` で検索入力に入り、キーワードを入力して `Enter` を押すと一致箇所がハイライトされます。マッチ件数はステータス行に表示され、`Escape` でキャンセルできます。
@@ -184,6 +185,8 @@ HTML、画像、PDF ファイルにはビューアが必要です。画像表示
 
 - `s` は現在の Markdown ページを自己完結した HTML ファイル (ローカル画像を埋め込み、Mermaid 図も描画済み) として保存し、`p` は現在の幅とズームでのページ全体を PNG として保存します。
 - ファイルは Markdown ファイルと同じ名前で同じ場所に書き出されます (`README.html`、`README.png`)。標準入力の場合はカレントディレクトリに `markterm.html` / `markterm.png` として保存されます。既存のファイルは上書きされず、代わりに `README-2.html`、`README-3.html` のように連番が使われます。
+- `s` で保存した HTML ファイルは、続けて Chrome で開きます。別のブラウザを使うには `markterm --set-browser <name>` を一度実行します (例: `markterm --set-browser dia`)。`--set-browser chrome` で元に戻ります。macOS では `open -a` に渡すアプリケーション名、Linux と Windows ではブラウザのコマンド名を指定します。ブラウザを開けなかった場合はステータス行にその旨を表示し、ファイルは保存されたまま残ります。
+- ブラウザ名は `~/.config/markterm/config.json` (`XDG_CONFIG_HOME` を設定している場合は `$XDG_CONFIG_HOME/markterm/config.json`) に保存されます。現在の設定は `markterm --help` で確認できます。
 - 保存は Markdown 文書向けの機能です。HTML、画像、PDF ファイルの場合、ビューアがその旨を表示します。
 
 ## オプション
@@ -206,6 +209,7 @@ HTML、画像、PDF ファイルにはビューアが必要です。画像表示
 -z, --zoom <percent>           表示ズーム 1-400 (デフォルト: 100)。100 を超えるとビューアで横スクロール
 -p, --protocol <name>          画像プロトコルを強制: kitty, iterm2, sixel, file
 -o, --output <file>            表示せずファイルに保存: 画像は .png、自己完結ページは .html
+    --set-browser <name>       ビューアの s で保存した HTML を開くブラウザを設定して終了 (デフォルト: chrome)
 -h, --help                     ヘルプ、検出プロトコル、ビューアのキー操作を表示
 -v, --version                  バージョン表示
 ```

@@ -2,6 +2,16 @@
 
 All notable changes to markterm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `--set-browser <name>` saves the browser that saved HTML files open in (default: `chrome`) to `~/.config/markterm/config.json`, e.g. `markterm --set-browser dia`
+
+### Changed
+
+- Viewer: after `s` saves the page as HTML, the file opens in that browser. The status line says whether it opened
+
 ## 0.8.1 - 2026-11-06
 
 ### Changed
