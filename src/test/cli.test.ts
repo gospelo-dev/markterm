@@ -79,6 +79,23 @@ describe("markterm CLI", () => {
     }
   })
 
+  test("--set-browser saves the browser, which --help then shows", () => {
+    const config = mkdtempSync(join(tmpdir(), "markterm-cli-config-"))
+    try {
+      const env = { XDG_CONFIG_HOME: config }
+      expect(run(["--help"], undefined, env).stdout).toContain("(now: chrome)")
+      const r = run(["--set-browser", "dia"], undefined, env)
+      expect(r.code).toBe(0)
+      expect(r.stdout).toContain('Browser set to "dia"')
+      expect(run(["--help"], undefined, env).stdout).toContain("(now: dia)")
+      const empty = run(["--set-browser", " "], undefined, env)
+      expect(empty.code).toBe(1)
+      expect(empty.stderr).toContain("Invalid --set-browser")
+    } finally {
+      rmSync(config, { recursive: true, force: true })
+    }
+  })
+
   test("exits 1 on an unknown MARKTERM_THEME and names the variable", () => {
     const r = run([], "# Hi\n", { MARKTERM_THEME: "no-such-theme" })
     expect(r.code).toBe(1)

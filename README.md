@@ -116,7 +116,8 @@ The viewer renders the document in headless Chromium and shows the part that fit
 | `N` | Forward, after going back |
 | `+` (or `=`), `-`, `0` | Zoom in, zoom out, reset to the `-z` value |
 | `r` | Reload the file from disk |
-| `s` / `p` | Save as HTML / PNG (Markdown only) |
+| `s` | Save as HTML and open it in the browser (Markdown only) |
+| `p` | Save as PNG (Markdown only) |
 | `q`, `Ctrl-C` | Quit |
 
 Press `f` to enter search, type a keyword, and press `Enter` to keep the matches highlighted. The match count appears in the status line; `Escape` cancels the search.
@@ -184,6 +185,8 @@ Animated GIFs and WebPs on screen play at up to 10 frames per second. Only the i
 
 - `s` saves the current Markdown page as a self-contained HTML file (local images embedded, Mermaid diagrams drawn), `p` as a PNG of the whole page at the current width and zoom.
 - Files are written next to the Markdown file with the same name (`README.html`, `README.png`), or as `markterm.html` / `markterm.png` in the current directory for stdin. An existing file is never overwritten: `README-2.html`, `README-3.html` and so on are used instead.
+- After `s`, the saved HTML file opens in Chrome. To use another browser, run `markterm --set-browser <name>` once (for example `markterm --set-browser dia`); `--set-browser chrome` goes back. On macOS the name is an application name, as for `open -a`; on Linux and Windows it is the browser's command. If the browser cannot be opened, the status line says so and the file is still saved.
+- The browser name is kept in `~/.config/markterm/config.json` (`$XDG_CONFIG_HOME/markterm/config.json` if that variable is set). `markterm --help` shows the current one.
 - Saving is for Markdown documents; for HTML, image and PDF files the viewer says so.
 
 ## Options
@@ -206,6 +209,7 @@ Animated GIFs and WebPs on screen play at up to 10 frames per second. Only the i
 -z, --zoom <percent>           Zoom, 1-400 (default: 100). Above 100 the viewer scrolls sideways
 -p, --protocol <name>          Force the image protocol: kitty, iterm2, sixel, file
 -o, --output <file>            Save to a file instead of displaying: .png for an image, .html for a self-contained page
+    --set-browser <name>       Save the browser that the viewer's s key opens the saved HTML in, and exit (default: chrome)
 -h, --help                     Show help, the detected protocol and the viewer keys
 -v, --version                  Show version
 ```

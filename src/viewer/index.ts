@@ -1,6 +1,7 @@
 import { spawn } from "child_process"
 import { openSync } from "fs"
 import { ReadStream } from "tty"
+import { loadBrowser, openInBrowser } from "../browser.js"
 import type { DocumentOptions } from "../render/document.js"
 import { InputParser } from "./input.js"
 import { ENTER, FALLBACK_CELL, LEAVE, requestCellSize, queryKittyGraphics } from "./screen.js"
@@ -102,7 +103,16 @@ export async function runViewer(
   output.write(ENTER)
   // Set once the event handlers are attached; stops a pending resize on exit
   let cleanup = () => {}
-  const viewer = await Viewer.create({ output, size: size(), scale: opts.scale, zoom: opts.zoom, render: opts.render, openExternal })
+  const browser = loadBrowser()
+  const viewer = await Viewer.create({
+    output,
+    size: size(),
+    scale: opts.scale,
+    zoom: opts.zoom,
+    render: opts.render,
+    openExternal,
+    browser: { name: browser, open: (path) => openInBrowser(browser, path) },
+  })
   try {
     await viewer.open(doc)
     await new Promise<void>((resolve, reject) => {
